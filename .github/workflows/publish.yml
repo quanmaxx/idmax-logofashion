@@ -1,0 +1,35 @@
+name: Publish IDMAX
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency: pages
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify and unpack website
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download v1.0.0 --pattern 'site.part??'
+          cat site.part?? > /tmp/site.zip
+          echo 'dcb2b7b877c3d37ae6fcd8f8a244d922c1763ea707309ddf9fa222aadd27899e  /tmp/site.zip' | sha256sum -c -
+          unzip -q /tmp/site.zip -d public
+          test -s public/index.html
+          echo logofashion.idmax.vn > public/CNAME
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+      - uses: actions/deploy-pages@v4
+        id: deployment
