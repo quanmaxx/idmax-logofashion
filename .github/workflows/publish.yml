@@ -25,7 +25,8 @@ jobs:
           gh release download v1.0.0 --pattern 'site.part??'
           cat site.part?? > /tmp/site.zip
           echo 'dcb2b7b877c3d37ae6fcd8f8a244d922c1763ea707309ddf9fa222aadd27899e  /tmp/site.zip' | sha256sum -c -
-          unzip -q /tmp/site.zip -d public
+                   unzip -q /tmp/site.zip -d public
+          cp marketing-config.js public/assets/js/marketing-config.js
           test -s public/index.html
           echo logofashion.idmax.vn > public/CNAME
       - uses: actions/upload-pages-artifact@v3
